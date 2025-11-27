@@ -1,0 +1,115 @@
+// import { createContext, useState, useEffect, useContext, useCallback } from 'react';
+// import api from '../utils/api';
+
+// const AuthContext = createContext();
+
+// // Export useAuth hook
+// export const useAuth = () => {
+//   const context = useContext(AuthContext);
+//   if (!context) {
+//     throw new Error('useAuth must be used within an AuthProvider');
+//   }
+//   return context;
+// };
+
+// // Export AuthProvider component
+// export const AuthProvider = ({ children }) => {
+//   const [user, setUser] = useState(null);
+//   const [loading, setLoading] = useState(true);
+//   const [error, setError] = useState(null);
+
+//   // Logout function with useCallback to prevent unnecessary re-renders
+//   const logout = useCallback(() => {
+//     localStorage.removeItem('token');
+//     localStorage.removeItem('user');
+//     setUser(null);
+//     setError(null);
+//   }, []);
+
+//   // Check if user is logged in on mount
+//   useEffect(() => {
+//     const checkAuth = async () => {
+//       const token = localStorage.getItem('token');
+//       const savedUser = localStorage.getItem('user');
+
+//       if (token && savedUser) {
+//         try {
+//           setUser(JSON.parse(savedUser));
+//           // Optionally verify token with backend
+//           const response = await api.get('/auth/me');
+//           if (response.data.success) {
+//             setUser(response.data.user);
+//             localStorage.setItem('user', JSON.stringify(response.data.user));
+//           }
+//         } catch (err) {
+//           console.error('Auth check failed:', err);
+//           logout();
+//         }
+//       }
+//       setLoading(false);
+//     };
+
+//     checkAuth();
+//   }, [logout]);
+
+//   // Signup function
+//   const signup = async (name, email, password) => {
+//     try {
+//       setError(null);
+//       const response = await api.post('/auth/signup', {
+//         name,
+//         email,
+//         password,
+//       });
+
+//       if (response.data.success) {
+//         const { token, user } = response.data;
+//         localStorage.setItem('token', token);
+//         localStorage.setItem('user', JSON.stringify(user));
+//         setUser(user);
+//         return { success: true };
+//       }
+//     } catch (err) {
+//       const errorMsg =
+//         err.response?.data?.message || 'Signup failed. Please try again.';
+//       setError(errorMsg);
+//       return { success: false, error: errorMsg };
+//     }
+//   };
+
+//   // Login function
+//   const login = async (email, password) => {
+//     try {
+//       setError(null);
+//       const response = await api.post('/auth/login', {
+//         email,
+//         password,
+//       });
+
+//       if (response.data.success) {
+//         const { token, user } = response.data;
+//         localStorage.setItem('token', token);
+//         localStorage.setItem('user', JSON.stringify(user));
+//         setUser(user);
+//         return { success: true };
+//       }
+//     } catch (err) {
+//       const errorMsg =
+//         err.response?.data?.message || 'Login failed. Please try again.';
+//       setError(errorMsg);
+//       return { success: false, error: errorMsg };
+//     }
+//   };
+
+//   const value = {
+//     user,
+//     loading,
+//     error,
+//     signup,
+//     login,
+//     logout,
+//     isAuthenticated: !!user,
+//   };
+
+//   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+// };
