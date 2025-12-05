@@ -18,13 +18,55 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // Logout function with useCallback to prevent unnecessary re-renders
+  // Logout function - wrapped with useCallback to prevent recreating
   const logout = useCallback(() => {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     setUser(null);
     setError(null);
   }, []);
+
+  // Update profile (optimistic update + optional API call)
+  const updateProfile = useCallback(
+    async (updates = {}) => {
+      setLoading(true);
+      try {
+        const updatedLocal = { ...user, ...updates };
+        // optimistic local update
+        setUser(updatedLocal);
+        localStorage.setItem('user', JSON.stringify(updatedLocal));
+
+        // try to persist to backend if api is available
+        if (api && typeof api.put === 'function') {
+          try {
+            // adapt endpoint if your backend differs (e.g., '/auth/me' or '/users/me')
+            const res = await api.put('/users/me', updates);
+            const serverUser = res?.data?.user || res?.data;
+            if (serverUser) {
+              setUser(serverUser);
+              localStorage.setItem('user', JSON.stringify(serverUser));
+              setLoading(false);
+              return serverUser;
+            }
+          } catch (err) {
+            // if backend call fails, keep optimistic update and don't throw
+            console.warn(
+              'Profile update API call failed, keeping local update',
+              err.message
+            );
+          }
+        }
+
+        setLoading(false);
+        return updatedLocal;
+      } catch (err) {
+        setError(err.message || 'Failed to update profile');
+        setLoading(false);
+        throw err;
+      }
+    },
+    [user]
+  );
 
   // Check if user is logged in on mount
   useEffect(() => {
@@ -108,6 +150,7 @@ export const AuthProvider = ({ children }) => {
     signup,
     login,
     logout,
+    updateProfile, // <-- added
     isAuthenticated: !!user,
   };
 

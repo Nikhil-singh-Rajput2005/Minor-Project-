@@ -1,0 +1,51 @@
+// Replace the goShop function
+const goShop = () => navigate('/shop'); // Updated to navigate to the shopping section
+
+// Replace the relevant buttons in the Dashboard Shortcuts
+<button onClick={goShop} className="w-full text-left px-4 py-2 rounded-lg border border-slate-200 bg-white">Shopping</button>
+
+// Replace the Quick Actions section
+<motion.div className="bg-white rounded-xl shadow-sm p-6 border border-slate-100" variants={cardVariants} initial="hidden" animate="visible">
+  <div className="flex items-center justify-between mb-4">
+    <h2 className="text-2xl font-semibold text-slate-900">Quick Actions</h2>
+    <p className="text-sm text-slate-500">Common tasks</p>
+  </div>
+
+  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <motion.button onClick={handleOpenCreate} whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} className="flex items-center gap-3 justify-center bg-gradient-to-r from-sky-500 to-indigo-600 text-white px-4 py-3 rounded-lg shadow">
+      <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M12 4v16M4 12h16" /></svg>
+      New Item
+    </motion.button>
+
+    <motion.button onClick={goShop} whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} className="flex items-center gap-3 justify-center bg-white border border-slate-200 px-4 py-3 rounded-lg shadow-sm hover:bg-slate-50">
+      Browse Shopping
+    </motion.button>
+  </div>
+</motion.div>
+
+// Add a new section for Shopping Marketplace
+<motion.div id="shopping-section" className="bg-white rounded-xl shadow-sm p-6 mb-10 border border-slate-100" initial="hidden" animate="visible" variants={cardVariants}>
+  <div className="flex items-center justify-between mb-4">
+    <h2 className="text-2xl font-semibold text-slate-900">Shopping Marketplace</h2>
+    <button onClick={openAddItem} className="px-3 py-2 bg-indigo-600 text-white rounded-md">Add Item</button>
+  </div>
+
+  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    {filteredItems.map((item) => (
+      <div key={item.id} className="border rounded-lg p-4 flex flex-col justify-between shadow-sm hover:shadow-md transition-all">
+        <div>
+          <div className="flex items-center justify-between">
+            <h3 className="font-semibold text-slate-900">{item.title}</h3>
+            <div className="text-xs text-slate-500">{new Date(item.createdAt).toLocaleDateString()}</div>
+          </div>
+          <p className="text-sm text-slate-600 mt-1">{item.description}</p>
+        </div>
+
+        <div className="mt-3 flex items-center justify-between">
+          <div className="text-sm font-semibold text-slate-900">₹{item.price}</div>
+          <button onClick={() => buyItem(item.id)} className="px-3 py-1 bg-emerald-600 text-white rounded-md text-sm">Buy</button>
+        </div>
+      </div>
+    ))}
+  </div>
+</motion.div>
