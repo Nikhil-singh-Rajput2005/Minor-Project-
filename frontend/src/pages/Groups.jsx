@@ -1,233 +1,343 @@
-import { useState } from 'react';
-import { motion } from 'framer-motion';
+import { useState, useMemo, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { useTheme } from '../context/ThemeContext';
+import { useAuth } from '../context/AuthContext';
+import { containerVariants, itemVariants, cardVariants, pageContainerVariants, buttonVariants } from '../utils/animations';
+import { groupsApi } from '../utils/apiCalls';
+import GroupCard from '../components/GroupCard';
+import CreateGroupModal from '../components/CreateGroupModal';
+
+const categories = ['all', 'tech', 'sports', 'arts', 'academic', 'social', 'volunteering'];
 
 const Groups = () => {
+  const { isDark } = useTheme();
+  const { user } = useAuth();
+  const themeClasses = useMemo(() => ({
+    container: isDark ? 'bg-gray-950 text-white' : 'bg-white text-gray-900',
+    card: isDark ? 'bg-gray-800 border border-gray-700' : 'bg-white border-gray-200',
+    text: isDark ? 'text-white' : 'text-gray-900',
+    secondaryText: isDark ? 'text-gray-300' : 'text-gray-600',
+    input: isDark ? 'bg-gray-800 border-gray-700 text-white' : 'bg-white border-gray-300',
+  }), [isDark]);
   const [selectedCategory, setSelectedCategory] = useState('all');
+  const [showModal, setShowModal] = useState(false);
+  const [joinedGroups, setJoinedGroups] = useState([]);
+  const [newGroup, setNewGroup] = useState({
+    name: '',
+    category: 'tech',
+    icon: '',
+    description: '',
+  });
+  const [groups, setGroups] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  const categories = ['all', 'tech', 'sports', 'arts', 'academic', 'social', 'volunteering'];
+  // Fetch groups from API
+  useEffect(() => {
+    const fetchGroups = async () => {
+      try {
+        setLoading(true);
+        const response = await groupsApi.getAllGroups();
+        setGroups(response.data || []);
+      } catch (err) {
+        console.error('Failed to fetch groups:', err);
+        // Fallback to mock data
+        setGroups([
+          {
+            id: 1,
+            name: 'Coding Club',
+            category: 'tech',
+            members: 234,
+            icon: '💻',
+            description: 'Learn programming, participate in hackathons, and build amazing projects together.',
+            activity: 'Very Active'
+          },
+          {
+            id: 2,
+            name: 'Basketball Team',
+            category: 'sports',
+            members: 45,
+            icon: '🏀',
+            description: 'Join our basketball team for regular practices, tournaments, and friendly matches.',
+            activity: 'Active'
+          },
+          {
+            id: 3,
+            name: 'Drama Society',
+            category: 'arts',
+            members: 89,
+            icon: '🎭',
+            description: 'Explore theater, acting, and stage performance. Annual plays and workshops.',
+            activity: 'Very Active'
+          },
+          {
+            id: 4,
+            name: 'Study Group - CS',
+            category: 'academic',
+            members: 67,
+            icon: '📚',
+            description: 'Collaborative learning for Computer Science students. Weekly study sessions.',
+            activity: 'Moderate'
+          },
+          {
+            id: 5,
+            name: 'Photography Club',
+            category: 'arts',
+            members: 123,
+            icon: '📷',
+            description: 'Capture moments, learn photography techniques, and share your artistic vision.',
+            activity: 'Active'
+          },
+          {
+            id: 6,
+            name: 'Debate Club',
+            category: 'academic',
+            members: 56,
+            icon: '🗣️',
+            description: 'Enhance your public speaking and critical thinking through structured debates.',
+            activity: 'Very Active'
+          },
+          {
+            id: 7,
+            name: 'Hiking & Adventure',
+            category: 'social',
+            members: 178,
+            icon: '⛰️',
+            description: 'Explore nature trails, go on adventures, and connect with outdoor enthusiasts.',
+            activity: 'Active'
+          },
+          {
+            id: 8,
+            name: 'Community Service',
+            category: 'volunteering',
+            members: 145,
+            icon: '🤝',
+            description: 'Make a difference through volunteering and community outreach programs.',
+            activity: 'Very Active'
+          },
+          {
+            id: 9,
+            name: 'Music Band',
+            category: 'arts',
+            members: 34,
+            icon: '🎸',
+            description: 'Form bands, practice together, and perform at campus events.',
+            activity: 'Moderate'
+          },
+          {
+            id: 10,
+            name: 'Robotics Club',
+            category: 'tech',
+            members: 78,
+            icon: '🤖',
+            description: 'Design, build, and program robots. Participate in robotics competitions.',
+            activity: 'Very Active'
+          },
+          {
+            id: 11,
+            name: 'Book Club',
+            category: 'social',
+            members: 92,
+            icon: '📖',
+            description: 'Read and discuss books monthly. Share your love for literature.',
+            activity: 'Active'
+          },
+          {
+            id: 12,
+            name: 'Environmental Club',
+            category: 'volunteering',
+            members: 156,
+            icon: '🌱',
+            description: 'Promote sustainability and environmental awareness on campus.',
+            activity: 'Active'
+          }
+        ]);
+      } finally {
+        setLoading(false);
+      }
+    };
 
-  const groups = [
-    {
-      id: 1,
-      name: 'Coding Club',
-      category: 'tech',
-      members: 234,
-      icon: '💻',
-      description: 'Learn programming, participate in hackathons, and build amazing projects together.',
-      activity: 'Very Active'
-    },
-    {
-      id: 2,
-      name: 'Basketball Team',
-      category: 'sports',
-      members: 45,
-      icon: '🏀',
-      description: 'Join our basketball team for regular practices, tournaments, and friendly matches.',
-      activity: 'Active'
-    },
-    {
-      id: 3,
-      name: 'Drama Society',
-      category: 'arts',
-      members: 89,
-      icon: '🎭',
-      description: 'Explore theater, acting, and stage performance. Annual plays and workshops.',
-      activity: 'Very Active'
-    },
-    {
-      id: 4,
-      name: 'Study Group - CS',
-      category: 'academic',
-      members: 67,
-      icon: '📚',
-      description: 'Collaborative learning for Computer Science students. Weekly study sessions.',
-      activity: 'Moderate'
-    },
-    {
-      id: 5,
-      name: 'Photography Club',
-      category: 'arts',
-      members: 123,
-      icon: '📷',
-      description: 'Capture moments, learn photography techniques, and share your artistic vision.',
-      activity: 'Active'
-    },
-    {
-      id: 6,
-      name: 'Debate Club',
-      category: 'academic',
-      members: 56,
-      icon: '🗣️',
-      description: 'Enhance your public speaking and critical thinking through structured debates.',
-      activity: 'Very Active'
-    },
-    {
-      id: 7,
-      name: 'Hiking & Adventure',
-      category: 'social',
-      members: 178,
-      icon: '⛰️',
-      description: 'Explore nature trails, go on adventures, and connect with outdoor enthusiasts.',
-      activity: 'Active'
-    },
-    {
-      id: 8,
-      name: 'Community Service',
-      category: 'volunteering',
-      members: 145,
-      icon: '🤝',
-      description: 'Make a difference through volunteering and community outreach programs.',
-      activity: 'Very Active'
-    },
-    {
-      id: 9,
-      name: 'Music Band',
-      category: 'arts',
-      members: 34,
-      icon: '🎸',
-      description: 'Form bands, practice together, and perform at campus events.',
-      activity: 'Moderate'
-    },
-    {
-      id: 10,
-      name: 'Robotics Club',
-      category: 'tech',
-      members: 78,
-      icon: '🤖',
-      description: 'Design, build, and program robots. Participate in robotics competitions.',
-      activity: 'Very Active'
-    },
-    {
-      id: 11,
-      name: 'Book Club',
-      category: 'social',
-      members: 92,
-      icon: '📖',
-      description: 'Read and discuss books monthly. Share your love for literature.',
-      activity: 'Active'
-    },
-    {
-      id: 12,
-      name: 'Environmental Club',
-      category: 'volunteering',
-      members: 156,
-      icon: '🌱',
-      description: 'Promote sustainability and environmental awareness on campus.',
-      activity: 'Active'
-    }
-  ];
+    fetchGroups();
+  }, []);
 
   const filteredGroups = selectedCategory === 'all'
     ? groups
     : groups.filter(group => group.category === selectedCategory);
 
+  const handleCreateGroup = () => {
+    setShowModal(true);
+    setNewGroup({ name: '', category: 'tech', icon: '', description: '' });
+  };
+
+  const handleModalChange = (e) => {
+    const { name, value } = e.target;
+    setNewGroup((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleAddGroup = (e) => {
+    e.preventDefault();
+    if (!newGroup.name.trim() || !newGroup.category.trim()) return;
+    setGroups((prev) => [
+      ...prev,
+      {
+        id: prev.length + 1,
+        name: newGroup.name,
+        category: newGroup.category,
+        members: 1,
+        icon: newGroup.icon || '👥',
+        description: newGroup.description,
+        activity: 'New',
+      },
+    ]);
+    setShowModal(false);
+  };
+
+  const handleJoinGroup = async (groupId) => {
+    if (!user) {
+      alert('Please log in to join a group');
+      return;
+    }
+
+    try {
+      if (joinedGroups.includes(groupId)) {
+        await groupsApi.leaveGroup(groupId);
+        setJoinedGroups((prev) => prev.filter(id => id !== groupId));
+        setGroups((prev) =>
+          prev.map((group) =>
+            group.id === groupId
+              ? { ...group, members: Math.max(0, group.members - 1) }
+              : group
+          )
+        );
+      } else {
+        await groupsApi.joinGroup(groupId);
+        setJoinedGroups((prev) => [...prev, groupId]);
+        setGroups((prev) =>
+          prev.map((group) =>
+            group.id === groupId
+              ? { ...group, members: group.members + 1 }
+              : group
+          )
+        );
+      }
+    } catch (err) {
+      console.error('Failed to update group membership:', err);
+      // Fall back to local state update if API fails
+      setJoinedGroups((prev) =>
+        prev.includes(groupId)
+          ? prev.filter(id => id !== groupId)
+          : [...prev, groupId]
+      );
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 py-8">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className={`min-h-screen py-8 ${themeClasses.container}`}>
+      <motion.div 
+        className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-8"
+        variants={pageContainerVariants}
+        initial="hidden"
+        animate="visible"
+      >
         {/* Header */}
         <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
+          variants={itemVariants}
           className="mb-8"
         >
-          <h1 className="text-4xl font-bold text-gray-900 mb-2">Student Groups</h1>
-          <p className="text-gray-600 text-lg">Discover and join communities that match your interests</p>
+          <motion.h1
+            variants={itemVariants}
+            className={`text-4xl font-bold ${themeClasses.text} mb-2`}
+          >
+            Student Groups
+          </motion.h1>
+          <motion.p
+            variants={itemVariants}
+            className={`${themeClasses.secondaryText} text-lg`}
+          >
+            Discover and join communities that match your interests
+          </motion.p>
         </motion.div>
 
         {/* Category Filter */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-8 flex flex-wrap gap-3"
+          variants={containerVariants}
+          className="mb-8 flex flex-wrap gap-3 justify-center"
         >
-          {categories.map((category) => (
-            <button
+          {categories.map((category, idx) => (
+            <motion.button
               key={category}
+              variants={itemVariants}
+              custom={idx}
               onClick={() => setSelectedCategory(category)}
-              className={`px-6 py-2 rounded-full font-medium transition-all ${
+              whileHover={{ scale: 1.08 }}
+              whileTap={{ scale: 0.95 }}
+              className={`px-6 py-2 rounded-full font-medium transition-all shadow-md ${
                 selectedCategory === category
-                  ? 'bg-indigo-600 text-white shadow-lg'
-                  : 'bg-white text-gray-700 hover:bg-gray-100'
+                  ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-lg'
+                  : isDark
+                  ? 'bg-gray-800 text-gray-300 hover:bg-gray-700'
+                  : 'bg-white/80 text-gray-700 hover:bg-indigo-100'
               }`}
             >
               {category.charAt(0).toUpperCase() + category.slice(1)}
-            </button>
+            </motion.button>
           ))}
         </motion.div>
 
         {/* Create Group Button */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
+          variants={itemVariants}
           className="mb-8"
         >
           <motion.button
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
+            variants={buttonVariants}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
             className="px-6 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-lg font-semibold shadow-lg hover:from-indigo-700 hover:to-purple-700"
+            onClick={handleCreateGroup}
           >
             + Create New Group
           </motion.button>
         </motion.div>
 
+        {/* Modal for creating a new group */}
+        <CreateGroupModal
+          show={showModal}
+          onClose={() => setShowModal(false)}
+          onSubmit={handleAddGroup}
+          newGroup={newGroup}
+          onChange={handleModalChange}
+          categories={categories}
+        />
+
         {/* Groups Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredGroups.map((group, index) => (
-            <motion.div
-              key={group.id}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.1 }}
-              className="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow"
-            >
-              <div className="h-32 bg-gradient-to-r from-indigo-500 to-purple-600 flex items-center justify-center text-7xl">
-                {group.icon}
-              </div>
-
-              <div className="p-6">
-                <div className="flex items-start justify-between mb-2">
-                  <h3 className="text-xl font-bold text-gray-900">{group.name}</h3>
-                  <span className={`px-2 py-1 rounded-full text-xs font-semibold ${
-                    group.activity === 'Very Active' ? 'bg-green-100 text-green-800' :
-                    group.activity === 'Active' ? 'bg-blue-100 text-blue-800' :
-                    'bg-gray-100 text-gray-800'
-                  }`}>
-                    {group.activity}
-                  </span>
-                </div>
-
-                <p className="text-sm text-gray-600 mb-4">{group.description}</p>
-
-                <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center text-sm text-gray-600">
-                    <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                    </svg>
-                    {group.members} members
-                  </div>
-                  <span className="px-3 py-1 bg-indigo-100 text-indigo-800 text-xs font-semibold rounded-full">
-                    {group.category}
-                  </span>
-                </div>
-
-                <motion.button
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  className="w-full bg-indigo-600 text-white py-2 rounded-lg font-medium hover:bg-indigo-700 transition-colors"
-                >
-                  Join Group
-                </motion.button>
-              </div>
-            </motion.div>
-          ))}
-        </div>
+        <motion.div
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8"
+          variants={containerVariants}
+        >
+          <AnimatePresence>
+            {filteredGroups.map((group, index) => (
+              <GroupCard
+                key={group.id}
+                group={group}
+                index={index}
+                isJoined={joinedGroups.includes(group.id)}
+                onJoinClick={() => handleJoinGroup(group.id)}
+              />
+            ))}
+          </AnimatePresence>
+        </motion.div>
 
         {filteredGroups.length === 0 && (
-          <div className="text-center py-12">
-            <p className="text-gray-500 text-lg">No groups found in this category</p>
-          </div>
+          <motion.div 
+            className="text-center py-12"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.3 }}
+          >
+            <p className={`${themeClasses.secondaryText} text-lg`}>No groups found in this category</p>
+          </motion.div>
         )}
-      </div>
+      </motion.div>
     </div>
   );
 };

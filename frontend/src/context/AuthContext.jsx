@@ -105,15 +105,23 @@ export const AuthProvider = ({ children }) => {
       });
 
       if (response.data.success) {
-        const { token, user } = response.data;
-        localStorage.setItem('token', token);
+        const { accessToken, user } = response.data.data;
+        localStorage.setItem('token', accessToken);
         localStorage.setItem('user', JSON.stringify(user));
         setUser(user);
         return { success: true };
       }
     } catch (err) {
-      const errorMsg =
-        err.response?.data?.message || 'Signup failed. Please try again.';
+      let errorMsg = 'Signup failed. Please try again.';
+      
+      if (err.response?.data?.message) {
+        errorMsg = err.response.data.message;
+      }
+      
+      if (err.response?.data?.data?.errors?.length > 0) {
+        errorMsg = err.response.data.data.errors[0].message;
+      }
+      
       setError(errorMsg);
       return { success: false, error: errorMsg };
     }
@@ -129,15 +137,23 @@ export const AuthProvider = ({ children }) => {
       });
 
       if (response.data.success) {
-        const { token, user } = response.data;
-        localStorage.setItem('token', token);
+        const { accessToken, user } = response.data.data;
+        localStorage.setItem('token', accessToken);
         localStorage.setItem('user', JSON.stringify(user));
         setUser(user);
         return { success: true };
       }
     } catch (err) {
-      const errorMsg =
-        err.response?.data?.message || 'Login failed. Please try again.';
+      let errorMsg = 'Login failed. Please try again.';
+      
+      if (err.response?.data?.message) {
+        errorMsg = err.response.data.message;
+      }
+      
+      if (err.response?.data?.data?.errors?.length > 0) {
+        errorMsg = err.response.data.data.errors[0].message;
+      }
+      
       setError(errorMsg);
       return { success: false, error: errorMsg };
     }

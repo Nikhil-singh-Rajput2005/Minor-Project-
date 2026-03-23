@@ -43,3 +43,6 @@ exports.protect = async (req, res, next) => {
     });
   }
 };
+
+// Backwards-compatible alias used across routes
+exports.authenticateToken = exports.protect;

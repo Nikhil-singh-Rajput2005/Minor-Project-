@@ -32,6 +32,53 @@ const userSchema = new mongoose.Schema(
       enum: ['student', 'admin'],
       default: 'student',
     },
+    // Additional profile fields
+    phone: {
+      type: String,
+      trim: true,
+    },
+    major: {
+      type: String,
+      trim: true,
+    },
+    semester: {
+      type: Number,
+      min: 1,
+      max: 8,
+    },
+    bio: {
+      type: String,
+      maxlength: [500, 'Bio cannot exceed 500 characters'],
+    },
+    avatar: {
+      type: String, // URL to profile picture
+    },
+    department: {
+      type: String,
+      trim: true,
+    },
+    college: {
+      type: String,
+      trim: true,
+    },
+    interests: [String],
+    followers: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User',
+      },
+    ],
+    following: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User',
+      },
+    ],
+    isActive: {
+      type: Boolean,
+      default: true,
+    },
+    lastLogin: Date,
   },
   {
     timestamps: true,
@@ -53,5 +100,12 @@ userSchema.pre('save', async function (next) {
 userSchema.methods.comparePassword = async function (candidatePassword) {
   return await bcrypt.compare(candidatePassword, this.password);
 };
+
+// Add indexes for better query performance
+userSchema.index({ createdAt: -1 }); // Index for recent users queries
+userSchema.index({ isActive: 1 }); // Index for filtering active users
+userSchema.index({ role: 1 }); // Index for role-based queries
+userSchema.index({ department: 1 }); // Index for department queries
+userSchema.index({ college: 1 }); // Index for college queries
 
 module.exports = mongoose.model('User', userSchema);

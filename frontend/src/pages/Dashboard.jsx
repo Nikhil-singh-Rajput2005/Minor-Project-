@@ -1,7 +1,9 @@
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState, useRef, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, useAnimation, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
+import { getHeroCardClasses, getOverlayClasses, getTextClasses, getNavButtonClasses, getGradientBackgrounds } from '../utils/themeUtils';
 
 const containerVariants = {
   hidden: { opacity: 0, y: 12 },
@@ -512,11 +514,29 @@ const Dashboard = () => {
     return 'border-l-4 border-slate-100';
   };
 
+  const { isDark } = useTheme();
+
+  // Memoize theme-dependent classes and styles to avoid re-allocation on every render
+  const themeClasses = useMemo(() => ({
+    container: isDark ? 'bg-gray-950 text-white' : 'text-slate-900 bg-white',
+    overlay: `absolute inset-0 pointer-events-none ${getOverlayClasses(isDark)}`,
+    heroCard: `relative overflow-hidden rounded-2xl p-0 mb-8 shadow-lg border ring-1 ${getHeroCardClasses(isDark)}`,
+    badge: `inline-flex items-center gap-3 px-3 py-1 rounded-full shadow-sm mb-3 ${isDark ? 'bg-gray-800/70' : 'bg-white/70'}`,
+    labelText: `text-xs font-medium ${isDark ? 'text-gray-300' : 'text-slate-600'}`,
+    titleText: `text-2xl md:text-3xl lg:text-4xl font-extrabold leading-tight mb-2 ${isDark ? 'text-white' : 'text-slate-900'}`,
+    subtitleText: isDark ? 'text-gray-300' : 'text-slate-800 max-w-2xl',
+    secondaryBtn: `px-4 py-2 rounded-lg border shadow-sm ${isDark ? 'bg-gray-800 border-gray-700 text-white' : 'border-slate-200 bg-white text-slate-900'}`,
+    navButton: `rounded-full p-2 shadow-md border ${getNavButtonClasses(isDark)}`,
+  }), [isDark]);
+
+  // Memoize gradient backgrounds to avoid re-creation
+  const gradients = useMemo(() => getGradientBackgrounds(isDark), [isDark]);
+
   return (
     <div
-      className="min-h-screen text-slate-900 relative"
+      className={`min-h-screen relative ${themeClasses.container}`}
       style={{
-        backgroundImage: `linear-gradient(180deg, rgba(255,255,255,0.85), rgba(248,250,255,0.6)), url("data:image/svg+xml;utf8,${techSvg}")`,
+        backgroundImage: `${gradients.overlay}, url("data:image/svg+xml;utf8,${techSvg}")`,
         backgroundAttachment: 'fixed',
         backgroundSize: 'cover',
         backgroundPosition: 'center',
@@ -524,10 +544,10 @@ const Dashboard = () => {
       }}
     >
       {/* subtle overlay to ensure content readability over the background */}
-      <div className="absolute inset-0 pointer-events-none bg-gradient-to-b from-white/70 via-transparent/20 to-white/80"></div>
+      <div className={themeClasses.overlay}></div>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* HERO with slider */}
-        <motion.div className="relative overflow-hidden rounded-2xl p-0 mb-8 shadow-lg border border-slate-100 bg-gradient-to-r from-white to-slate-50 ring-1 ring-slate-100">
+        <motion.div className={themeClasses.heroCard}>
           <div className="flex flex-col lg:flex-row items-stretch gap-0">
             {/* Slider area */}
             <div className="w-full lg:w-3/4 relative">
@@ -541,7 +561,7 @@ const Dashboard = () => {
                     transition={{ duration: 0.6 }}
                     className={`${active ? 'block' : 'hidden'} w-full h-56 md:h-72 lg:h-80 p-8`}
                     style={{
-                      background: `linear-gradient(90deg, rgba(255,255,255,0.92), rgba(255,255,255,0.92)), linear-gradient(90deg, var(--start), var(--end))`,
+                      background: `${gradients.slide}, linear-gradient(90deg, var(--start), var(--end))`,
                     }}
                     // set css variables for gradient accent
                     css={{
@@ -551,13 +571,13 @@ const Dashboard = () => {
                   >
                     <div className="flex flex-col h-full justify-between">
                       <div>
-                        <div className="inline-flex items-center gap-3 px-3 py-1 rounded-full bg-white/70 shadow-sm mb-3">
+                        <div className={themeClasses.badge}>
                           <span className="w-3 h-3 rounded-full bg-gradient-to-br" style={{ backgroundImage: `linear-gradient(90deg, ${s.accent})` }}></span>
-                          <span className="text-xs text-slate-600 font-medium">Campus Connect</span>
+                          <span className={themeClasses.labelText}>Campus Connect</span>
                         </div>
 
-                        <h2 className="text-2xl md:text-3xl lg:text-4xl font-extrabold text-slate-900 leading-tight mb-2">{s.title}</h2>
-                        <p className="text-slate-800 max-w-2xl">{s.subtitle}</p>
+                        <h2 className={themeClasses.titleText}>{s.title}</h2>
+                        <p className={themeClasses.subtitleText}>{s.subtitle}</p>
                       </div>
 
                       <div className="mt-4 flex items-center gap-3 flex-wrap">
@@ -567,7 +587,7 @@ const Dashboard = () => {
                         >
                           {s.actionLabel}
                         </button>
-                        <button onClick={s.action2} className="px-4 py-2 rounded-lg border border-slate-200 bg-white text-slate-900 shadow-sm">
+                        <button onClick={s.action2} className={`px-4 py-2 rounded-lg border shadow-sm ${themeClasses.secondaryBtn}`}>
                           {s.action2Label}
                         </button>
                       </div>
@@ -577,12 +597,12 @@ const Dashboard = () => {
               })}
               {/* arrows */}
               <div className="absolute left-4 top-1/2 transform -translate-y-1/2 z-10">
-                <button onClick={prevSlide} className="rounded-full p-2 bg-white shadow-md border border-slate-100">
+                <button onClick={prevSlide} className={`rounded-full p-2 shadow-md border ${themeClasses.navButton}`}>
                   ‹
                 </button>
               </div>
               <div className="absolute right-4 top-1/2 transform -translate-y-1/2 z-10">
-                <button onClick={nextSlide} className="rounded-full p-2 bg-white shadow-md border border-slate-100">
+                <button onClick={nextSlide} className={`rounded-full p-2 shadow-md border ${themeClasses.navButton}`}>
                   ›
                 </button>
               </div>
@@ -1007,7 +1027,7 @@ const Dashboard = () => {
                   </div>
                 ))}
               </div>
-
+                
               <div className="mt-3 flex gap-2">
                 <input value={chatInput} onChange={(e) => setChatInput(e.target.value)} className="flex-1 p-2 border border-slate-200 rounded-md" placeholder="Write a message..." />
                 <button onClick={sendChat} className="px-3 py-2 bg-indigo-600 text-white rounded-md">Send</button>
